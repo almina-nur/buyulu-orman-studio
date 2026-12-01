@@ -1,0 +1,270 @@
+{
+  "dataset": "cj-mills/hagrid-sample-30k-384p",
+  "revision": "40b00da827c57b98efb5bc73f5abf49307c713d4",
+  "original_dataset": "https://github.com/hukenovs/hagrid",
+  "labels_matrix_order": [
+    "FILIZLEN",
+    "TAC_YAPRAK",
+    "RENK_ISILTI",
+    "TAMAMLA",
+    "BEKLEME"
+  ],
+  "random_state": 42,
+  "feature_version": 1,
+  "landmark_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+  "threshold": 0.6,
+  "real_images_by_class": {
+    "FILIZLEN": 540,
+    "TAC_YAPRAK": 563,
+    "RENK_ISILTI": 542,
+    "TAMAMLA": 588,
+    "BEKLEME": 905
+  },
+  "synthetic_empty_training_rows": 100,
+  "split": {
+    "train": {
+      "real_images": 1869,
+      "subjects": 1139,
+      "classes": {
+        "FILIZLEN": 332,
+        "TAC_YAPRAK": 324,
+        "RENK_ISILTI": 335,
+        "TAMAMLA": 338,
+        "BEKLEME": 540
+      }
+    },
+    "validation": {
+      "real_images": 629,
+      "subjects": 385,
+      "classes": {
+        "FILIZLEN": 103,
+        "TAC_YAPRAK": 122,
+        "RENK_ISILTI": 104,
+        "TAMAMLA": 121,
+        "BEKLEME": 179
+      }
+    },
+    "test": {
+      "real_images": 640,
+      "subjects": 388,
+      "classes": {
+        "FILIZLEN": 105,
+        "TAC_YAPRAK": 117,
+        "RENK_ISILTI": 103,
+        "TAMAMLA": 129,
+        "BEKLEME": 186
+      }
+    }
+  },
+  "validation": {
+    "accuracy": 0.9602543720190779,
+    "macro_f1": 0.9618649057702509,
+    "neutral_false_activation_rate_per_frame": 0.01675977653631285,
+    "classification_report": {
+      "FILIZLEN": {
+        "precision": 0.9787234042553191,
+        "recall": 0.8932038834951457,
+        "f1-score": 0.934010152284264,
+        "support": 103.0
+      },
+      "TAC_YAPRAK": {
+        "precision": 1.0,
+        "recall": 0.9426229508196722,
+        "f1-score": 0.9704641350210971,
+        "support": 122.0
+      },
+      "RENK_ISILTI": {
+        "precision": 0.970873786407767,
+        "recall": 0.9615384615384616,
+        "f1-score": 0.966183574879227,
+        "support": 104.0
+      },
+      "TAMAMLA": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 121.0
+      },
+      "BEKLEME": {
+        "precision": 0.8979591836734694,
+        "recall": 0.9832402234636871,
+        "f1-score": 0.9386666666666666,
+        "support": 179.0
+      },
+      "accuracy": 0.9602543720190779,
+      "macro avg": {
+        "precision": 0.9695112748673111,
+        "recall": 0.9561211038633933,
+        "f1-score": 0.9618649057702509,
+        "support": 629.0
+      },
+      "weighted avg": {
+        "precision": 0.9626614917364971,
+        "recall": 0.9602543720190779,
+        "f1-score": 0.9604198653078315,
+        "support": 629.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        92,
+        0,
+        0,
+        0,
+        11
+      ],
+      [
+        0,
+        115,
+        0,
+        0,
+        7
+      ],
+      [
+        2,
+        0,
+        100,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        121,
+        0
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        176
+      ]
+    ]
+  },
+  "validation_threshold_sweep": [
+    {
+      "threshold": 0.6,
+      "macro_f1": 0.9618649057702509,
+      "neutral_false_activation_rate_per_frame": 0.01675977653631285
+    },
+    {
+      "threshold": 0.65,
+      "macro_f1": 0.9584209577908582,
+      "neutral_false_activation_rate_per_frame": 0.01675977653631285
+    },
+    {
+      "threshold": 0.7,
+      "macro_f1": 0.9529988586418948,
+      "neutral_false_activation_rate_per_frame": 0.01675977653631285
+    },
+    {
+      "threshold": 0.75,
+      "macro_f1": 0.9458021300994766,
+      "neutral_false_activation_rate_per_frame": 0.01675977653631285
+    },
+    {
+      "threshold": 0.8,
+      "macro_f1": 0.9301805244624198,
+      "neutral_false_activation_rate_per_frame": 0.0111731843575419
+    },
+    {
+      "threshold": 0.85,
+      "macro_f1": 0.9003399012569722,
+      "neutral_false_activation_rate_per_frame": 0.0111731843575419
+    },
+    {
+      "threshold": 0.9,
+      "macro_f1": 0.8617993831978457,
+      "neutral_false_activation_rate_per_frame": 0.0111731843575419
+    }
+  ],
+  "test_thresholded": {
+    "accuracy": 0.975,
+    "macro_f1": 0.9766036229820466,
+    "neutral_false_activation_rate_per_frame": 0.0,
+    "classification_report": {
+      "FILIZLEN": {
+        "precision": 0.9901960784313726,
+        "recall": 0.9619047619047619,
+        "f1-score": 0.9758454106280193,
+        "support": 105.0
+      },
+      "TAC_YAPRAK": {
+        "precision": 1.0,
+        "recall": 0.9316239316239316,
+        "f1-score": 0.9646017699115044,
+        "support": 117.0
+      },
+      "RENK_ISILTI": {
+        "precision": 1.0,
+        "recall": 0.970873786407767,
+        "f1-score": 0.9852216748768473,
+        "support": 103.0
+      },
+      "TAMAMLA": {
+        "precision": 1.0,
+        "recall": 0.9922480620155039,
+        "f1-score": 0.9961089494163424,
+        "support": 129.0
+      },
+      "BEKLEME": {
+        "precision": 0.9253731343283582,
+        "recall": 1.0,
+        "f1-score": 0.9612403100775194,
+        "support": 186.0
+      },
+      "accuracy": 0.975,
+      "macro avg": {
+        "precision": 0.9831138425519462,
+        "recall": 0.9713301083903929,
+        "f1-score": 0.9766036229820466,
+        "support": 640.0
+      },
+      "weighted avg": {
+        "precision": 0.9767031112818263,
+        "recall": 0.975,
+        "f1-score": 0.9751386872766096,
+        "support": 640.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        101,
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        1,
+        109,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        128,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        186
+      ]
+    ]
+  }
+}

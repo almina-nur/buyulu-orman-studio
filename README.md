@@ -10,6 +10,8 @@ short_description: El hareketlerinle bir çiçek tasarla ve 3D bukete ekle.
 
 # Büyülü Orman Çiçek Tasarlama Stüdyosu
 
+[Canlı stüdyoyu aç](https://buyulu-orman-studio.onrender.com/)
+
 Kameraya gösterilen dört hareket, bir tohumu katmanlı bir çiçeğe dönüştürür. Açık avuçla bitirdiğinde sahnede **Büyülü Çiçek Kartı** belirir. Kartı bağımsız bir SVG dosyası olarak indirebilir, çiçeklerini koleksiyona ekleyip döndürülebilir bir 3D bukette birleştirebilirsin.
 
 ## 1. Mimari ve veri akışı
@@ -38,6 +40,8 @@ MediaPipe elin 21 anatomik noktasını çıkarır. Hareket sınıflarını, seni
 | `BEKLEME` | Boş kadraj veya nötr el | Üç nötr kare bir sonraki hareket için kilidi bırakır |
 
 ## 2. Veri toplama, eğitim ve dışa aktarım
+
+Yayımdaki başlangıç sınıflandırıcısı bu proje için **HaGRID** verilerinden eğitildi. Veri kaynağı, sınıf eşlemesi, kişi bazında ayrılmış test sonuçları ve yeniden eğitim adımları [model kartında](MODEL_CARD.md) yer alıyor. Aşağıdaki kamera toplama hattıyla kendi veri setini oluşturup projede başka bir model de eğitebilirsin.
 
 ### Windows kurulumu
 
@@ -86,7 +90,7 @@ Kendi oluşturduğun güvenilir joblib dosyasını kullan. Sunucuda eğitimdeki 
 .\.venv\Scripts\python.exe -m uvicorn forest.api:app --host 127.0.0.1 --port 8000
 ```
 
-Tarayıcıda [http://localhost:8000](http://localhost:8000) adresini aç. Model dosyaları mevcutsa **Kamerayı aç** düğmesiyle canlı tahmin başlar. Dosyaları sonradan oluşturduğunda sunucuyu yeniden başlat. Modeli toplamadan sahneyi denemek için **Prova modu** düğmesine bas. Prova girdileri günlükte ayrı görünür ve tahmin sayaçları boş kalır.
+Tarayıcıda [http://localhost:8000](http://localhost:8000) adresini aç. Paketteki sınıflandırıcıyla canlı tahmin için ilk açılıştan önce `forest.prepare` komutuyla el noktası algılayıcısını indir. **Kamerayı aç** düğmesine basıp tarayıcı iznini ver. Model dosyalarını sonradan eklediğinde sunucuyu yeniden başlat. Yayındaki model hazırken de sahneyi düğmelerle denemek için **Prova modu**nu açabilirsin.
 
 | Uç | Girdi ve çıktı |
 | --- | --- |
@@ -116,7 +120,7 @@ Buket sahnesi gerçek 3D yüzleri perspektifle Canvas’a çizer. Kurulumdan son
 
 1. Kaynak deposunu GitHub’da oluştur ve `Buyulu-Orman` klasörünün **içeriğini** depo köküne ekle. `README.md`, `Dockerfile`, `requirements.txt`, `forest/`, `web/` ve `models/.gitkeep` aynı kökün altında olmalı. Eğitim CSV’leri `data/` içinde yerelde kalır.
 2. [Yeni Space](https://huggingface.co/new-space) aç ve SDK olarak **Docker** seç. Mevcut proje içeriğini Space deposunun köküne aktar. Space ilk açıldığında demo paylaşılacaksa uygun görünürlüğü seç. Docker Space oluşturmak için Hugging Face’in hesap planı koşullarını kontrol et. CPU Basic donanımının saatlik ücretiyle Space oluşturma koşulları farklıdır. [Spaces planları ve donanım](https://huggingface.co/docs/hub/spaces-overview)
-3. İlk yayında prova modu, kart, koleksiyon ve 3D buket çalışır. Canlı kamera çıkarımı için eğitimden çıkan `models/gesture_model.joblib` dosyanı Space’e aynı yola ekle. Docker, bu dosya varsa ve `hand_landmarker.task` dahil edilmemişse doğrulanmış el noktası algılayıcısını derleme sırasında indirir. Dağıtım bittikten sonra `/api/health` üzerinde `model_ready: true` olduğunu kontrol et.
+3. Paketteki `models/gesture_model.joblib` dosyasını Space deposunda aynı yola ekle. Docker, bu dosya varsa ve `hand_landmarker.task` dahil edilmemişse doğrulanmış el noktası algılayıcısını derleme sırasında indirir. Dağıtım bittikten sonra `/api/health` üzerinde `model_ready: true` olduğunu kontrol et.
 4. Sunumda Hugging Face Space sayfasındaki seçenekler menüsünden uygulamanın doğrudan **HTTPS** adresini kopyala. Adres `https://<space-alt-alanı>.hf.space` biçimindedir. Kamerayı bu adreste aç, izin ver ve tanınan hareketleri dene. [Space’in doğrudan adresi](https://huggingface.co/docs/hub/spaces-embed)
 
 GitHub kaynak kodunu ve sürüm geçmişini gösterir. İzleyiciye tek demo bağlantısı olarak Space’in doğrudan adresini ver. GitHub değişikliklerinin Space’e otomatik aktarılması istenirse Hugging Face’in GitHub Actions yöntemi kullanılabilir. [Space dağıtımını GitHub Actions ile eşitleme](https://huggingface.co/docs/hub/spaces-github-actions)
