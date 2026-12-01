@@ -58,20 +58,25 @@ function setRehearsal(enabled) {
   if (!session) mode.textContent = enabled ? "Prova" : "Hazırda";
 }
 
+function cameraButtonLabel() {
+  return health?.model_ready && context ? "Kamerayı aç" : "Kamera önizlemesini aç";
+}
+
+function cameraStatus() {
+  if (health?.model_ready) return "Model hazır. Kamera izni verdiğinde kareler tahmin için sunucuya gönderilir.";
+  if (health) return "Hareket tanıma için eğitilmiş model gerekiyor. Önizlemeyi açabilir veya Prova düğmelerini kullanabilirsin.";
+  return "Tahmin sunucusuna ulaşılamadı. Kamera önizlemesi ve Prova düğmeleri kullanılabilir.";
+}
+
 async function checkHealth() {
   try {
     const response = await fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout(6000) });
     if (!response.ok) throw new Error("Servis yanıt vermedi.");
     health = await response.json();
-    $("#threshold").textContent = health.model_ready ? "%" + Math.round(health.threshold * 100) : "—";
-    cameraNote.textContent = health.model_ready
-      ? "Model hazır. Kamera izni verdiğinde kareler tahmin için sunucuya gönderilir."
-      : health.message;
   } catch {
     health = null;
-    $("#threshold").textContent = "—";
-    cameraNote.textContent = "Çıkarım servisine ulaşılamadı. Prova modunu kullanabilirsin.";
   }
+  $("#threshold").textContent = health?.model_ready ? "%" + Math.round(health.threshold * 100) : "—";
   return health;
 }
 
@@ -86,12 +91,12 @@ function releaseCamera() {
   video.srcObject = null;
   placeholder.hidden = false;
   cameraButton.disabled = false;
-  cameraButton.textContent = "Kamerayı aç";
+  cameraButton.textContent = cameraButtonLabel();
   mode.textContent = manual.hidden ? "Hazırda" : "Prova";
   renderMetrics(null);
 }
 
-function stopCamera(message = "Kamera kapalı.") {
+function stopCamera(message = cameraStatus()) {
   releaseCamera();
   cameraNote.textContent = message;
 }
@@ -147,7 +152,7 @@ async function sample(active) {
 }
 
 async function startCamera() {
-  if (!navigator.mediaDevices?.getUserMedia || !context) {
+  if (!navigator.mediaDevices?.getUserMedia) {
     cameraNote.textContent = "Kamera için güncel bir tarayıcıda HTTPS veya localhost adresini aç.";
     return;
   }
@@ -155,14 +160,15 @@ async function startCamera() {
   const active = { abort: new AbortController(), failures: 0, lastVideoTime: -1 };
   session = active;
   try {
-    const state = await checkHealth();
+    // Önizleme düğmesinden başlatılan oturum tahmin kareleri göndermez.
+    const state = health?.model_ready && context ? await checkHealth() : null;
     if (session !== active) return;
-    if (!state?.model_ready) {
-      releaseCamera();
-      return;
+    if (state?.model_ready) {
+      active.gate = new GestureGate(state.threshold);
+      setRehearsal(false);
+    } else {
+      setRehearsal(true);
     }
-    active.gate = new GestureGate(state.threshold);
-    setRehearsal(false);
     cameraNote.textContent = "Tarayıcıdaki kamera iznini onayla.";
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false,
@@ -181,14 +187,18 @@ async function startCamera() {
     placeholder.hidden = true;
     cameraButton.textContent = "Kamerayı kapat";
     cameraButton.disabled = false;
-    mode.textContent = "Canlı";
-    cameraNote.textContent = "Elini kadrajda tut. Her komuttan sonra nötr poza dön.";
-    void sample(active);
+    mode.textContent = active.gate ? "Canlı" : "Önizleme";
+    cameraNote.textContent = active.gate
+      ? "Elini kadrajda tut. Her komuttan sonra nötr poza dön."
+      : "Kamera önizlemesi açık. Görüntü yalnızca bu tarayıcıda kalır. Çiçeği Prova düğmeleriyle tasarlayabilirsin.";
+    if (active.gate) void sample(active);
   } catch (error) {
     if (session !== active) return;
-    const message = error.name === "NotAllowedError"
-      ? "Kamera izni verilmedi. Tarayıcıdaki site izinlerini kontrol et."
-      : "Kamera açılamadı. Kamerayı kullanan diğer uygulamaları kapatıp yeniden dene.";
+    const errors = {
+      NotAllowedError: "Kamera izni verilmedi. Tarayıcıdaki site izinlerini kontrol et.",
+      NotFoundError: "Bu cihazda kamera bulunamadı. Prova düğmelerini kullanabilirsin.",
+    };
+    const message = errors[error.name] ?? "Kamera açılamadı. Kamerayı kullanan diğer uygulamaları kapatıp yeniden dene.";
     stopCamera(message);
   }
 }
@@ -199,7 +209,7 @@ cameraButton.addEventListener("click", () => {
 });
 rehearsalButton.addEventListener("click", () => {
   const enabled = manual.hidden;
-  if (enabled && session) stopCamera("Kamera kapalı. Prova modu açık.");
+  if (enabled && session?.gate) stopCamera("Kamera kapalı. Prova modu açık.");
   setRehearsal(enabled);
 });
 manual.addEventListener("click", (event) => {
@@ -222,4 +232,9 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && session?.stream) stopCamera("Sayfa arka plana geçtiği için kamera kapatıldı.");
 });
 cameraButton.disabled = true;
-void checkHealth().finally(() => { cameraButton.disabled = false; });
+void checkHealth().then((state) => {
+  cameraButton.textContent = cameraButtonLabel();
+  cameraNote.textContent = cameraStatus();
+  if (!state?.model_ready) setRehearsal(true);
+  cameraButton.disabled = false;
+});
