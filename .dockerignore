@@ -1,0 +1,6 @@
+data/
+.venv/
+.git/
+**/__pycache__/
+models/metrics.json
+models/confusion_matrix.csv
