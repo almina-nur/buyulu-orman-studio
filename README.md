@@ -68,9 +68,3 @@ py -3.12 -m venv .venv
 Tarayıcıda [localhost:8000](http://localhost:8000) adresini aç. macOS veya Linux’ta ortamı `python3.12 -m venv .venv` ile kur ve sonraki adımlarda `.venv/bin/python` kullan.
 
 [Kendi verini toplama, modeli yeniden eğitme ve HTTPS dağıtımı](docs/kurulum-ve-egitim.md) · [Canlı API durumu](https://buyulu-orman-studio.onrender.com/api/health) · [API belgeleri](https://buyulu-orman-studio.onrender.com/docs)
-
-## Sınıfta göster
-
-1. Sunumdan birkaç dakika önce [canlı demoyu](https://buyulu-orman-studio.onrender.com/) açıp kamera iznini ve ışığı kontrol et.
-2. İşaret parmağıyla sapı uzat, V işaretini tekrarlayarak yeni bir form seç, başparmakla paleti değiştir ve açık avuçla bitir.
-3. Kartı indir. İki farklı çiçeği koleksiyondan seçip 3D buketi döndür. Telemetri panelinde güven skoru ve gecikmeyi göster.
