@@ -33,8 +33,8 @@ MediaPipe elin 21 anatomik noktasını çıkarır. Hareket sınıflarını, seni
 
 | Model etiketi | İşaret | Sahnedeki karşılığı |
 | --- | --- | --- |
-| `FILIZLEN` | İşaret parmağı yukarı, diğerleri kapalı | Tohum filizlenir, gövde ve ilk yapraklar çıkar |
-| `TAC_YAPRAK` | İşaret ve orta parmakla V | Yeni taç yaprak katmanı ve bir sonraki çiçek formu, en çok üç |
+| `FILIZLEN` | İşaret parmağı yukarı, diğerleri kapalı | İlk harekette filizlenir, tekrarlandığında sap uzar ve yeni yaprak eklenir. Üç boy var. |
+| `TAC_YAPRAK` | İşaret ve orta parmakla V | Altı form arasında ilerler. İlk üç kullanımda taç yaprak katmanları da açılır. |
 | `RENK_ISILTI` | Başparmak yukarı, diğerleri kapalı | Pastel palet ile aura yoğunluğu değişir |
 | `TAMAMLA` | Beş parmak açık, avuç görünür | Çiçek tam açılır ve indirilebilir kart oluşur |
 | `BEKLEME` | Boş kadraj veya nötr el | Üç nötr kare bir sonraki hareket için kilidi bırakır |
@@ -102,7 +102,7 @@ Tarayıcı en uzun kenarı 416 piksel olan JPEG'leri en az 115 ms arayla ve bire
 
 ### Çiçek Koleksiyonu ve 3D buket
 
-1. Çiçeği tamamladığında kart açılır ve tasarım **Çiçek Koleksiyonu**’na otomatik kaydolur. Her kayıtta form, renk paletinin adı ve renkleri, 1–3 arası aura seviyesi ve oluşturma zamanı bulunur. Ek V hareketleri formu, ek başparmak hareketleri renk ve aura seviyesini değiştirir.
+1. Çiçeği tamamladığında kart açılır ve tasarım **Çiçek Koleksiyonu**’na otomatik kaydolur. Her kayıtta form, sap boyu, renk paletinin adı ve renkleri, 1–3 arası aura seviyesi ve oluşturma zamanı bulunur. Kartı oluşturmadan önce aynı işaret parmağını tekrar göstererek sapı kısa, orta veya uzun yapabilirsin. V işareti altı form arasında ilerler. Başparmak renk ve aura seviyesini değiştirir.
 2. Karttaki **3D buketi gör** seçeneği yalnızca o çiçeği açar. **Yeni çiçek** ile sahneye dönüp koleksiyonunu büyütebilirsin. Üstteki **Koleksiyon** bağlantısından kayıtlarına ulaş. İstediğin kayıtları işaretle ve **3D Buket Oluştur** düğmesine bas.
 3. 3D sahnede sürükleyerek döndür veya eğ. Klavyede sahneye odaklanıp ok tuşlarını kullanabilirsin. Düğmelerle sola/sağa döndür veya başlangıç açısına dön. Bukette çiçekler farklı yükseklik, eğim ve derinliklere yerleşir. Yeşillikler ve kurdele de 3D geometriden üretilir.
 4. Koleksiyon, aynı tarayıcı ve site adresinde sayfa yenilendiğinde korunur. `localhost` ile yayımlanan alan adı ayrı koleksiyonlar tutar. Tarayıcı depolamayı engellerse çiçekler sayfa açıkken kullanılabilir. 3D görünüm açıldığında kamera kapatılır.

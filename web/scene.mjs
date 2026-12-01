@@ -1,13 +1,20 @@
-import { auraFor, designDetails, FORMS, PALETTES } from "./flower-design.mjs";
+import { auraFor, designDetails, FORMS, GROWTH_STAGES, growthFor, PALETTES } from "./flower-design.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PALETTE_VARS = ["--petal-light", "--petal-mid", "--petal-dark", "--aura"];
+const STEM_BASE_Y = 435;
+const BLOOM_Y = 253;
 const INSTRUCTIONS = [
   "Tek parmakla tohumu filizlendir.",
-  "V işaretiyle taç yaprakları aç.",
-  "Başparmağını kaldırarak renk ve ışıltı ekle.",
+  "Tek parmağı yeniden göstererek sapı uzat veya V işaretiyle çiçeği aç.",
+  "V işaretini tekrarlayarak formu değiştir veya başparmakla renk ve ışıltı ekle.",
   "Açık avucunu göstererek kartı oluştur.",
 ];
+
+function stemGeometry(scale) {
+  const shift = STEM_BASE_Y * (1 - scale);
+  return { shift, bloomY: BLOOM_Y * scale + shift };
+}
 
 function svgElement(name, attributes) {
   const element = document.createElementNS(SVG_NS, name);
@@ -42,37 +49,45 @@ export class FlowerScene {
   }
 
   reset() {
-    this.state = { grown: false, petals: 0, palette: 0, form: 0, auraLevel: 1, colored: false, complete: false };
+    this.state = { growthLevel: 0, petals: 0, palette: 0, form: 0, auraLevel: 1, colored: false, complete: false };
     this.render();
     this.note.textContent = INSTRUCTIONS[0];
   }
 
   next() {
-    const { grown, petals, colored } = this.state;
-    return !grown ? 0 : !petals ? 1 : !colored ? 2 : 3;
+    const { growthLevel, petals, colored } = this.state;
+    return !growthLevel ? 0 : !petals ? 1 : !colored ? 2 : 3;
+  }
+
+  instruction() {
+    const next = this.next();
+    if (next === 1 && this.state.growthLevel === GROWTH_STAGES.length) return "V işaretiyle çiçeği aç.";
+    return INSTRUCTIONS[next];
   }
 
   apply(label) {
     const state = this.state;
     if (state.complete) return null;
     const expected = this.steps[this.next()].dataset.step;
-    const canRepeat = (label === "TAC_YAPRAK" && state.petals > 0 && state.petals < 3)
+    const canRepeat = (label === "FILIZLEN" && state.growthLevel > 0 && state.growthLevel < GROWTH_STAGES.length)
+      || (label === "TAC_YAPRAK" && state.petals > 0)
       || (label === "RENK_ISILTI" && state.colored);
     if (label !== expected && !canRepeat) {
-      this.note.textContent = INSTRUCTIONS[this.next()];
+      this.note.textContent = this.instruction();
       return null;
     }
 
     let message;
     switch (label) {
       case "FILIZLEN":
-        state.grown = true;
-        message = "Tohum filizlendi.";
+        state.growthLevel += 1;
+        message = state.growthLevel === 1 ? "Tohum filizlendi."
+          : "Sap uzadı · " + growthFor(state.growthLevel).name;
         break;
       case "TAC_YAPRAK":
-        state.petals += 1;
-        state.form = state.petals - 1;
-        message = state.petals + ". taç yaprak katmanı · " + FORMS[state.form].name;
+        state.form = state.petals === 0 ? 0 : (state.form + 1) % FORMS.length;
+        state.petals = Math.min(3, state.petals + 1);
+        message = FORMS[state.form].name + " · " + state.petals + " taç yaprak katmanı";
         break;
       case "RENK_ISILTI":
         state.palette = (state.palette + 1) % PALETTES.length;
@@ -89,22 +104,22 @@ export class FlowerScene {
         return null;
     }
     this.render();
-    this.note.textContent = state.complete ? message : INSTRUCTIONS[this.next()];
+    this.note.textContent = state.complete ? message : this.instruction();
     return message;
   }
 
   design() {
-    const { palette, form, auraLevel } = this.state;
-    return { palette: PALETTES[palette], form: FORMS[form].id, auraLevel };
+    const { palette, form, auraLevel, growthLevel } = this.state;
+    return { palette: PALETTES[palette], form: FORMS[form].id, auraLevel, growthLevel };
   }
 
   render() {
-    const { grown, petals, colored, complete } = this.state;
+    const { growthLevel, petals, colored, complete } = this.state;
     const design = this.design();
     const aura = auraFor(design.auraLevel);
     const colors = design.palette.colors;
+    const form = FORMS[this.state.form];
     if (this.activeForm !== design.form) {
-      const form = FORMS[this.state.form];
       this.drawRing("outer", form.rings[0], 1, 0, form);
       this.drawRing("mid", form.rings[1], .74, 20, form);
       this.drawRing("inner", form.rings[2], .50, 9, form);
@@ -112,17 +127,24 @@ export class FlowerScene {
     }
     this.stage.style.setProperty("--aura-opacity", aura.opacity);
     this.stage.style.setProperty("--aura-scale", aura.scale);
-    Object.assign(this.stage.dataset, { grown, petals, palette: colored, complete });
+    const growth = growthFor(growthLevel);
+    const scale = growth?.scale ?? .12;
+    const { shift, bloomY } = stemGeometry(scale);
+    this.stage.style.setProperty("--stem-scale", scale);
+    this.stage.style.setProperty("--stem-shift", shift + "px");
+    this.stage.style.setProperty("--bloom-y", bloomY + "px");
+    Object.assign(this.stage.dataset, { grown: Boolean(growthLevel), growthLevel, petals, palette: colored, complete });
     PALETTE_VARS.forEach((name, index) => this.stage.style.setProperty(name, colors[index]));
-    [grown, petals > 0, colored, complete].forEach((done, index) => {
+    [growthLevel > 0, petals > 0, colored, complete].forEach((done, index) => {
       this.steps[index].classList.toggle("done", done);
     });
-    const title = complete ? "Çiçek tamamlandı" : petals ? petals + " katman açık" : grown ? "Filiz açtı" : "Tohum bekliyor";
+    const title = complete ? "Çiçek tamamlandı" : petals ? form.name + " · " + growth.name
+      : growth ? "Filiz açtı · " + growth.name : "Tohum bekliyor";
     this.stateText.textContent = title;
     this.svg.setAttribute("aria-label", "Orman açıklığı · " + title);
     this.card.hidden = !complete;
     this.title.textContent = design.palette.name;
-    this.details.textContent = designDetails(design);
+    this.details.textContent = complete ? designDetails(design) : "";
   }
 
   download() {
@@ -134,6 +156,13 @@ export class FlowerScene {
     clone.querySelector("#seed").remove();
     clone.querySelector("#bud").remove();
     const design = this.design();
+    const { scale } = growthFor(design.growthLevel);
+    const { shift, bloomY } = stemGeometry(scale);
+    clone.querySelector("#stem").setAttribute("transform", "translate(0 " + shift + ") scale(1 " + scale + ")");
+    clone.querySelector("#bloom").setAttribute("transform", "translate(320 " + bloomY + ")");
+    for (const leaf of clone.querySelectorAll("[data-leaf-level]")) {
+      if (Number(leaf.dataset.leafLevel) > design.growthLevel) leaf.remove();
+    }
     const aura = auraFor(design.auraLevel);
     const glow = clone.querySelector("#flower-aura");
     glow.setAttribute("transform", "scale(" + (aura.scale + .09) + ")");

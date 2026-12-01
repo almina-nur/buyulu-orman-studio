@@ -1,4 +1,4 @@
-import { auraFor, formFor } from "./flower-design.mjs";
+import { auraFor, formFor, GROWTH_STAGES, growthFor } from "./flower-design.mjs";
 
 export const STORAGE_PREFIX = "buyulu-orman:flower:v1:";
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -9,6 +9,8 @@ function valid(entry) {
     && Array.isArray(entry.palette.colors) && entry.palette.colors.length === 4
     && entry.palette.colors.every((color) => typeof color === "string" && HEX.test(color))
     && Number.isInteger(entry.auraLevel) && auraFor(entry.auraLevel)
+    && (entry.growthLevel === undefined
+      || (Number.isInteger(entry.growthLevel) && growthFor(entry.growthLevel)))
     && typeof entry.createdAt === "string" && Number.isFinite(Date.parse(entry.createdAt));
 }
 
@@ -49,6 +51,7 @@ export class CollectionStore {
       form: design.form,
       palette: { name: design.palette.name, colors: [...design.palette.colors] },
       auraLevel: design.auraLevel,
+      growthLevel: design.growthLevel ?? GROWTH_STAGES.length,
       createdAt: new Date().toISOString(),
     };
     try {

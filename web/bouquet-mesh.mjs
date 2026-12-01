@@ -1,4 +1,4 @@
-import { auraFor, formFor } from "./flower-design.mjs";
+import { auraFor, formFor, GROWTH_STAGES, growthFor } from "./flower-design.mjs";
 
 const TAU = Math.PI * 2;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -70,8 +70,8 @@ function flowerHead(faces, origin, normal, design, size, detail) {
       const rise = ring * .09 * size;
       patches(faces, detail, 4, (t, u) => {
         const edge = 2 * u - 1;
-        const profile = Math.pow(Math.sin(Math.PI * t), design.form === "star" ? 1.18 : .69);
-        const scallop = design.form === "silk" ? Math.cos(edge * Math.PI * 2) * t ** 5 * .11 : 0;
+        const profile = Math.pow(Math.sin(Math.PI * t), form.profilePower ?? .69);
+        const scallop = Math.cos(edge * Math.PI * 2) * t ** 5 * (form.scallop ?? 0);
         const lift = rise + size * ((form.cup * t ** 2 + .15 * Math.sin(t * Math.PI)) - edge ** 2 * profile * .10);
         return fromBasis(origin, outward, across, normal,
           radius * (.12 + t * (.88 + scallop)), width * edge * profile, lift);
@@ -145,14 +145,16 @@ export function buildBouquet(designs) {
     const distance = index === 0 ? 0 : radius * (.64 + .36 * Math.sqrt(index / (count - 1)));
     const x = Math.cos(angle) * distance;
     const z = Math.sin(angle) * distance * .77;
-    const height = index === 0 ? 3.48 : 2.55 + ((index * 7) % 5) * .15 - .22 * Math.sin(angle);
+    const growthLevel = design.growthLevel ?? GROWTH_STAGES.length;
+    const bouquetHeight = index === 0 ? 3.48 : 2.55 + ((index * 7) % 5) * .15 - .22 * Math.sin(angle);
+    const height = bouquetHeight - 2.15 * (1 - growthFor(growthLevel).scale);
     const head = [x, height, z];
     const normal = index === 0 ? unit([.06, .48, 1]) : unit([x * .41, .63, .76 + z * .5]);
     const stem = (t) => [(t - .18) ** 2 * x / .82 ** 2, -.19 + t * (height + .19), (t - .18) ** 2 * z / .82 ** 2];
     const end = stem(1);
     tube(faces, stem, .059 * size, index % 2 ? [103, 148, 97] : [84, 137, 104]);
     const orientation = index * GOLDEN_ANGLE + .5;
-    for (const [t, sign] of [[.37, -1], [.59, 1]]) {
+    for (const [t, sign] of [[.37, -1], [.59, 1], [.69, -1], [.77, 1]].slice(0, growthLevel + 1)) {
       const azimuth = orientation + sign * 1.08;
       leaf(faces, stem(t), [Math.cos(azimuth) * .64, .36, Math.sin(azimuth) * .64], .15 * size, [165, 198, 122]);
     }

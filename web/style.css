@@ -38,8 +38,13 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .petal-light, .petal-mid, .petal-dark, .aura-color { transition: stop-color .6s; }
 .growth, #flower-aura, #bloom-sparks, #petals-mid, #petals-inner { opacity: 0; }
 .growth, #seed, #bud, #flower-aura, #bloom-sparks, #petals-mid, #petals-inner { transition: opacity .55s ease, transform .65s ease; }
-#stem { transform-box: fill-box; transform-origin: center bottom; transform: scaleY(.12); }
-[data-grown="true"] #stem { opacity: 1; transform: scaleY(1); }
+#stem, #bloom { transform-origin: 0 0; }
+#stem { transform: translateY(var(--stem-shift, 0px)) scaleY(var(--stem-scale, .12)); }
+#bloom { transform: translate(320px, var(--bloom-y, 253px)); }
+[data-grown="true"] #stem { opacity: 1; }
+[data-leaf-level] { opacity: 0; transition: opacity .55s ease; }
+[data-growth-level="2"] [data-leaf-level="2"],
+[data-growth-level="3"] [data-leaf-level] { opacity: 1; }
 [data-grown="true"] #seed, [data-petals]:not([data-petals="0"]) #bud { opacity: 0; }
 [data-petals]:not([data-petals="0"]) #bloom,
 [data-petals="2"] #petals-mid, [data-petals="3"] #petals-mid, [data-petals="3"] #petals-inner,
