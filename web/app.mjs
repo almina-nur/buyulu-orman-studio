@@ -16,8 +16,8 @@ const emptyLog = $("#empty-log");
 const frame = document.createElement("canvas");
 const context = frame.getContext("2d", { alpha: false });
 const timeFormat = new Intl.DateTimeFormat("tr-TR", { timeStyle: "medium" });
-const MIN_INTERVAL_MS = 140;
-const FRAME_MAX_SIDE = 480;
+const MIN_INTERVAL_MS = 115;
+const FRAME_MAX_SIDE = 416;
 
 let health = null;
 let session = null;
@@ -103,11 +103,13 @@ function stopCamera(message = cameraStatus()) {
 
 function takeFrame() {
   const ratio = Math.min(1, FRAME_MAX_SIDE / Math.max(video.videoWidth, video.videoHeight));
-  frame.width = Math.max(1, Math.round(video.videoWidth * ratio));
-  frame.height = Math.max(1, Math.round(video.videoHeight * ratio));
+  const width = Math.max(1, Math.round(video.videoWidth * ratio));
+  const height = Math.max(1, Math.round(video.videoHeight * ratio));
+  if (frame.width !== width) frame.width = width;
+  if (frame.height !== height) frame.height = height;
   // Önizleme CSS ile aynalanır. Sunucuya orijinal yön gider.
-  context.drawImage(video, 0, 0, frame.width, frame.height);
-  return new Promise((resolve) => frame.toBlob(resolve, "image/jpeg", 0.72));
+  context.drawImage(video, 0, 0, width, height);
+  return new Promise((resolve) => frame.toBlob(resolve, "image/jpeg", 0.69));
 }
 
 async function sample(active) {

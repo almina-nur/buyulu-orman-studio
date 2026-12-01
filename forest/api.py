@@ -29,6 +29,7 @@ class Prediction(BaseModel):
 class Predictor:
     def __init__(self):
         import joblib
+        import numpy as np
 
         from .features import HandFeatures, asset_digest
 
@@ -42,6 +43,8 @@ class Predictor:
                 or self.model.n_features_in_ != FEATURE_COUNT
                 or not 0.60 <= self.threshold <= 0.90):
             raise ValueError("Model bu özellik çıkarıcıyla uyumlu değil. Modeli yeniden eğit.")
+        # El yokken özellik çıkarıcı her zaman aynı sıfır vektörünü verir.
+        self.empty_probabilities = self.model.predict_proba(np.zeros((1, FEATURE_COUNT), dtype=np.float32))[0]
         self.detector = HandFeatures()
         self.lock = Lock()
 
@@ -59,13 +62,15 @@ class Predictor:
 
         with self.lock:
             features, _ = self.detector.detect(rgb)
-        probabilities = self.model.predict_proba(features.reshape(1, -1))[0]
+        has_hand = bool(features[0])
+        probabilities = (self.model.predict_proba(features.reshape(1, -1))[0]
+                         if has_hand else self.empty_probabilities)
         best = probabilities.argmax()
         return Prediction(
             label=str(self.model.classes_[best]),
             confidence=float(probabilities[best]),
             processing_ms=round((perf_counter() - start) * 1000, 2),
-            has_hand=bool(features[0]),
+            has_hand=has_hand,
         )
 
 

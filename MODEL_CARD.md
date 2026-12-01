@@ -16,7 +16,7 @@ Her kişi tek bir kümede kalacak şekilde `StratifiedGroupKFold` ve `random_sta
 | Doğrulama | 629 | 385 |
 | Test | 640 | 388 |
 
-**Test doğruluğu %97,50**, **macro F1 0.977**. Nötr karelerin %0,00 kadarı eşik uygulandıktan sonra tek karede bir komut olarak sınıflandırıldı. Tarayıcı ayrıca son beş karenin dördünde aynı hareketi arar ve komutlar arasında nötr poz bekler.
+**Test doğruluğu %97,50**, **macro F1 0.977**. Nötr test kareleri eşik uygulandıktan sonra komut olarak sınıflandırılmadı. Tarayıcı en az %80 güvenli üç ardışık tahmini en az 180 ms’ye yayıldığında kabul eder. Diğer tahminlerde son beş karenin dördü aranır. Komutlar arasında üç nötr kare beklenir.
 
 | Hareket | Test örneği | Doğru yakalama |
 | --- | ---: | ---: |

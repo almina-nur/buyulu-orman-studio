@@ -25,7 +25,7 @@ Dengeli oturumlar → train / validation / test → Random Forest → joblib + m
 
 Canlı kullanım
 Tarayıcı kamerası → JPEG → FastAPI → aynı özellik çıkarıcı → kendi sınıflandırıcın
- → etiket + güven + sunucu süresi → tarayıcıda 4/5 oylama ve nötr kilidi
+ → etiket + güven + sunucu süresi → tarayıcıda güvene göre kare onayı ve nötr kilidi
  → SVG dönüşümü + telemetri + zaman damgalı günlük
 ```
 
@@ -98,7 +98,7 @@ Tarayıcıda [http://localhost:8000](http://localhost:8000) adresini aç. Pakett
 | `POST /api/predict` | Gövde `image/jpeg`. JSON olarak `label`, `confidence` (0–1), `processing_ms` ve `has_hand` |
 | `GET /docs` | FastAPI arayüzü ve yanıt şeması |
 
-Tarayıcı saniyede en fazla yaklaşık yedi JPEG yollar. Aynı anda tek istek gönderir. Sunucu işlem süresi JPEG çözme, nokta çıkarma ve sınıflandırmayı içerir. Gidiş-dönüş süresi JPEG hazırlandıktan sonra HTTP isteği ve JSON yanıtını kapsar. Son beş karenin en az dördü, son kare dahil, eşik üstünde aynı hareketi göstermeli. Tetikten sonra üç boş ya da eşik üstü nötr kare gelene kadar yeni komut kilitli kalır. Düşük güven tek başına kilidi açmaz. Pencere, tahminler arası uzun boşluk veya bağlantı hatasında temizlenir. Yarım kalan sahneyi **Yeni çiçek** ile sıfırla.
+Tarayıcı en uzun kenarı 416 piksel olan JPEG'leri en az 115 ms arayla ve birer birer gönderir. Sunucu işlem süresi JPEG çözme, nokta çıkarma ve sınıflandırmayı içerir. Gidiş-dönüş süresi JPEG hazırlandıktan sonra HTTP isteği ve JSON yanıtını kapsar. En az 180 ms’ye yayılan üç ardışık tahmin, aynı hareketi en az %80 güvenle ve model eşiğinin üzerinde gösterirse hareket uygulanır. Diğer tahminlerde son beş karenin en az dördü, son kare dahil, eşik üstünde aynı hareketi göstermeli. Tetikten sonra üç boş ya da eşik üstü nötr kare gelene kadar yeni komut kilitli kalır. Düşük güven tek başına kilidi açmaz. Pencere, tahminler arası uzun boşluk veya bağlantı hatasında temizlenir. Yarım kalan sahneyi **Yeni çiçek** ile sıfırla.
 
 ### Çiçek Koleksiyonu ve 3D buket
 
