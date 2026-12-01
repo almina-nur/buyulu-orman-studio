@@ -64,6 +64,20 @@ Kendi oluşturduğun güvenilir joblib dosyasını kullan. Sunucuda eğitimdeki 
 3. Paketteki `models/gesture_model.joblib` dosyasını Space deposunda aynı yola ekle. Docker, bu dosya varsa ve `hand_landmarker.task` dahil edilmemişse doğrulanmış el noktası algılayıcısını derleme sırasında indirir. Dağıtım bittikten sonra `/api/health` üzerinde `model_ready: true` olduğunu kontrol et.
 4. Sunumda Hugging Face Space sayfasındaki seçenekler menüsünden uygulamanın doğrudan **HTTPS** adresini kopyala. Adres `https://<space-alt-alanı>.hf.space` biçimindedir. Kamerayı bu adreste aç, izin ver ve tanınan hareketleri dene. [Space’in doğrudan adresi](https://huggingface.co/docs/hub/spaces-embed)
 
+Space deposundaki `README.md` dosyasının başına Docker ayarlarını ekle. [Spaces yapılandırması](https://huggingface.co/docs/hub/spaces-config-reference)
+
+```yaml
+---
+title: Büyülü Orman Çiçek Tasarlama Stüdyosu
+emoji: 🌸
+colorFrom: green
+colorTo: purple
+sdk: docker
+app_port: 8000
+short_description: El hareketlerinle bir çiçek tasarla ve 3D bukete ekle.
+---
+```
+
 GitHub kaynak kodunu ve sürüm geçmişini gösterir. İzleyiciye tek demo bağlantısı olarak Space’in doğrudan adresini ver. GitHub değişikliklerinin Space’e otomatik aktarılması istenirse Hugging Face’in GitHub Actions yöntemi kullanılabilir. [Space dağıtımını GitHub Actions ile eşitleme](https://huggingface.co/docs/hub/spaces-github-actions)
 
 ### Ücretsiz Render bağlantısı

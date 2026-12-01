@@ -1,13 +1,3 @@
----
-title: Büyülü Orman Çiçek Tasarlama Stüdyosu
-emoji: 🌸
-colorFrom: green
-colorTo: purple
-sdk: docker
-app_port: 8000
-short_description: El hareketlerinle bir çiçek tasarla ve 3D bukete ekle.
----
-
 # 🌸 Büyülü Orman Çiçek Tasarlama Stüdyosu
 
 Kamerada el hareketleriyle bir tohumu büyüt, çiçeğinin biçimini ve ışıltısını seç, tasarımlarını döndürülebilir bir 3D bukette birleştir.
@@ -62,7 +52,7 @@ Tarayıcı yüksek güvenli hareketi üç ardışık karede doğrular. Diğer ta
 
 **Teknolojiler** · Python 3.12, MediaPipe, scikit-learn, FastAPI, JavaScript, SVG, Canvas ve Docker.
 
-[Eğitim ve çıkarım kodu](forest/) · [Tarayıcı arayüzü ve 3D sahne](web/) · [Render dağıtım ayarı](render.yaml)
+[Model eğitimi](forest/train_hagrid.py) · [Çıkarım servisi](forest/api.py) · [3D sahne](web/bouquet-view.mjs) · [Render dağıtım ayarı](render.yaml)
 
 ## Yerelde çalıştır
 
